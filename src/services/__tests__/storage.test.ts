@@ -132,4 +132,11 @@ describe('StorageService', () => {
       expect(status.version).toBe(1);
     });
   });
+
+  describe('clearStats', () => {
+    test('should remove stats from AsyncStorage', async () => {
+      await StorageService.clearStats();
+      expect(AsyncStorage.removeItem).toHaveBeenCalledWith('@quizbuddy:stats');
+    });
+  });
 });

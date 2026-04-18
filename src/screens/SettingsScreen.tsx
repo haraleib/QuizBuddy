@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { View, StyleSheet, ScrollView, Alert } from 'react-native';
-import { Card, Title, TextInput, Button, Text, RadioButton, Divider } from 'react-native-paper';
+import { Card, Text, TextInput, Button, RadioButton, Divider } from 'react-native-paper';
 import { Feather } from '@expo/vector-icons';
 import { StorageService } from '../services/storage';
+import { SharingService } from '../services/sharing';
 import { UserSettings, RegionBias } from '../types';
 import { NotificationService } from '../services/notifications';
+import { useResponsiveLayout } from '../utils/responsive';
 
 const COUNTRIES = [
   { code: 'AT', label: 'Österreich' },
@@ -20,6 +22,7 @@ const REGION_OPTIONS: { value: RegionBias; labelDe: string; labelEn: string }[] 
 ];
 
 export const SettingsScreen = () => {
+  const { contentMaxWidth } = useResponsiveLayout();
   const [settings, setSettings] = useState<UserSettings>({
     dailyTarget: 3, reminderTimes: ['09:00', '13:00', '18:00'],
     country: 'AT', language: 'de', regionBias: 'balanced',
@@ -38,47 +41,48 @@ export const SettingsScreen = () => {
 
   const save = async () => {
     const timeRegex = /^([01]\d|2[0-3]):[0-5]\d$/;
-    const parsed = rawTimes
-      .split(',')
-      .map((x) => x.trim())
-      .filter((x) => timeRegex.test(x));
+    const parsed = rawTimes.split(',').map((x) => x.trim()).filter((x) => timeRegex.test(x));
 
     if (!parsed.length) {
       Alert.alert(
         de ? 'Fehler' : 'Error',
-        de ? 'Bitte mindestens eine gültige Zeit eingeben (HH:MM).' : 'Please enter at least one valid time (HH:MM).'
+        de ? 'Bitte mindestens eine gültige Zeit eingeben (HH:MM).' : 'Please enter at least one valid time (HH:MM).',
       );
       return;
     }
 
     const dailyTarget = Math.max(1, Math.min(20, settings.dailyTarget));
-
-    const newSettings: UserSettings = {
-      ...settings,
-      dailyTarget,
-      reminderTimes: parsed,
-    };
+    const newSettings: UserSettings = { ...settings, dailyTarget, reminderTimes: parsed };
 
     setSettings(newSettings);
     await StorageService.setSettings(newSettings);
     await NotificationService.scheduleReminders(newSettings.reminderTimes, newSettings.language);
 
-    Alert.alert(
-      de ? 'Gespeichert' : 'Saved',
-      de ? 'Einstellungen gespeichert.' : 'Settings saved.'
-    );
+    Alert.alert(de ? 'Gespeichert' : 'Saved', de ? 'Einstellungen gespeichert.' : 'Settings saved.');
+  };
+
+  const handleInvite = () => {
+    SharingService.inviteFriends(settings.language);
+  };
+
+  const handleInviteWhatsApp = () => {
+    SharingService.inviteFriends(settings.language, true);
   };
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.container}>
-      <Title style={styles.pageTitle}>{de ? 'Einstellungen' : 'Settings'}</Title>
+    <ScrollView style={styles.scroll} contentContainerStyle={[styles.container, contentMaxWidth ? { alignSelf: 'center', width: '100%', maxWidth: contentMaxWidth } : undefined]}>
+      <Text variant="headlineSmall" style={styles.pageTitle}>
+        {de ? 'Einstellungen' : 'Settings'}
+      </Text>
 
       {/* Daily Target */}
       <Card style={styles.card}>
         <Card.Content>
           <View style={styles.sectionHeader}>
             <Feather name="target" size={18} color="#1565C0" />
-            <Text style={styles.sectionTitle}>{de ? 'Tägliches Ziel' : 'Daily Goal'}</Text>
+            <Text variant="titleSmall" style={styles.sectionTitle}>
+              {de ? 'Tägliches Ziel' : 'Daily Goal'}
+            </Text>
           </View>
           <TextInput
             label={de ? 'Fragen pro Tag' : 'Questions per day'}
@@ -90,8 +94,6 @@ export const SettingsScreen = () => {
             keyboardType="numeric"
             mode="outlined"
             style={styles.input}
-            outlineColor="#B0BEC5"
-            activeOutlineColor="#1565C0"
           />
         </Card.Content>
       </Card>
@@ -101,7 +103,9 @@ export const SettingsScreen = () => {
         <Card.Content>
           <View style={styles.sectionHeader}>
             <Feather name="bell" size={18} color="#1565C0" />
-            <Text style={styles.sectionTitle}>{de ? 'Benachrichtigungen' : 'Notifications'}</Text>
+            <Text variant="titleSmall" style={styles.sectionTitle}>
+              {de ? 'Benachrichtigungen' : 'Notifications'}
+            </Text>
           </View>
           <TextInput
             label={de ? 'Zeiten (z.B. 09:00, 13:00, 18:00)' : 'Times (e.g. 09:00, 13:00, 18:00)'}
@@ -110,8 +114,6 @@ export const SettingsScreen = () => {
             mode="outlined"
             maxLength={100}
             style={styles.input}
-            outlineColor="#B0BEC5"
-            activeOutlineColor="#1565C0"
           />
         </Card.Content>
       </Card>
@@ -121,7 +123,9 @@ export const SettingsScreen = () => {
         <Card.Content>
           <View style={styles.sectionHeader}>
             <Feather name="globe" size={18} color="#1565C0" />
-            <Text style={styles.sectionTitle}>{de ? 'Sprache' : 'Language'}</Text>
+            <Text variant="titleSmall" style={styles.sectionTitle}>
+              {de ? 'Sprache' : 'Language'}
+            </Text>
           </View>
           <RadioButton.Group
             onValueChange={(val) => setSettings({ ...settings, language: val as 'de' | 'en' })}
@@ -138,7 +142,9 @@ export const SettingsScreen = () => {
         <Card.Content>
           <View style={styles.sectionHeader}>
             <Feather name="map-pin" size={18} color="#1565C0" />
-            <Text style={styles.sectionTitle}>{de ? 'Land' : 'Country'}</Text>
+            <Text variant="titleSmall" style={styles.sectionTitle}>
+              {de ? 'Land' : 'Country'}
+            </Text>
           </View>
           <RadioButton.Group
             onValueChange={(val) => setSettings({ ...settings, country: val })}
@@ -156,7 +162,9 @@ export const SettingsScreen = () => {
         <Card.Content>
           <View style={styles.sectionHeader}>
             <Feather name="sliders" size={18} color="#1565C0" />
-            <Text style={styles.sectionTitle}>{de ? 'Fragenmix' : 'Question Mix'}</Text>
+            <Text variant="titleSmall" style={styles.sectionTitle}>
+              {de ? 'Fragenmix' : 'Question Mix'}
+            </Text>
           </View>
           <RadioButton.Group
             onValueChange={(val) => setSettings({ ...settings, regionBias: val as RegionBias })}
@@ -169,56 +177,64 @@ export const SettingsScreen = () => {
         </Card.Content>
       </Card>
 
-      <Button mode="contained" onPress={save} style={styles.saveButton} labelStyle={styles.saveLabel}>
+      <Button mode="contained" onPress={save} style={styles.saveButton} buttonColor="#1565C0">
         {de ? 'Speichern' : 'Save'}
       </Button>
+
+      <Divider style={styles.divider} />
+
+      {/* Invite Friends */}
+      <Card style={styles.card}>
+        <Card.Content>
+          <View style={styles.sectionHeader}>
+            <Feather name="users" size={18} color="#26A69A" />
+            <Text variant="titleSmall" style={[styles.sectionTitle, { color: '#26A69A' }]}>
+              {de ? 'Freunde einladen' : 'Invite Friends'}
+            </Text>
+          </View>
+          <Text variant="bodySmall" style={styles.inviteSubtitle}>
+            {de
+              ? 'Teile QuizBuddy mit Freunden und lernt zusammen!'
+              : 'Share QuizBuddy with friends and learn together!'}
+          </Text>
+          <View style={styles.inviteRow}>
+            <Button
+              mode="outlined"
+              icon="share-variant"
+              onPress={handleInvite}
+              style={styles.inviteButton}
+              textColor="#26A69A"
+            >
+              {de ? 'Teilen' : 'Share'}
+            </Button>
+            <Button
+              mode="contained"
+              icon="whatsapp"
+              onPress={handleInviteWhatsApp}
+              style={styles.inviteButton}
+              buttonColor="#25D366"
+              textColor="#FFFFFF"
+            >
+              WhatsApp
+            </Button>
+          </View>
+        </Card.Content>
+      </Card>
     </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
-  scroll: {
-    flex: 1,
-    backgroundColor: '#F5F7FA',
-  },
-  container: {
-    padding: 16,
-    paddingTop: 24,
-    paddingBottom: 32,
-  },
-  pageTitle: {
-    textAlign: 'center',
-    marginBottom: 16,
-    color: '#1565C0',
-    fontSize: 22,
-  },
-  card: {
-    marginBottom: 12,
-    borderRadius: 12,
-    elevation: 2,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#1565C0',
-    marginLeft: 8,
-  },
-  input: {
-    marginTop: 4,
-    backgroundColor: '#FFFFFF',
-  },
-  saveButton: {
-    marginTop: 16,
-    paddingVertical: 6,
-    borderRadius: 8,
-    backgroundColor: '#1565C0',
-  },
-  saveLabel: {
-    fontSize: 16,
-  },
+  scroll: { flex: 1, backgroundColor: '#F5F7FA' },
+  container: { padding: 16, paddingTop: 24, paddingBottom: 32 },
+  pageTitle: { textAlign: 'center', marginBottom: 16, color: '#1565C0' },
+  card: { marginBottom: 12, borderRadius: 12 },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
+  sectionTitle: { marginLeft: 8, color: '#1565C0', fontWeight: '600' },
+  input: { marginTop: 4, backgroundColor: '#FFFFFF' },
+  saveButton: { marginTop: 16, paddingVertical: 6, borderRadius: 8 },
+  divider: { marginVertical: 20 },
+  inviteSubtitle: { color: '#78909C', marginBottom: 12 },
+  inviteRow: { flexDirection: 'row', gap: 12 },
+  inviteButton: { flex: 1, borderRadius: 8 },
 });

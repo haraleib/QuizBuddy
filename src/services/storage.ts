@@ -56,6 +56,10 @@ export const StorageService = {
     }
   },
 
+  clearStats: async (): Promise<void> => {
+    await AsyncStorage.removeItem(STATS_KEY);
+  },
+
   setOnboardingComplete: async () => {
     const status: OnboardingStatus = { completed: true, version: 1 };
     await AsyncStorage.setItem(ONBOARDING_KEY, JSON.stringify(status));
