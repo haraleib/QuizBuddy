@@ -26,6 +26,8 @@ export type UserSettings = {
   country: string; // ISO country code e.g. 'AT', 'DE'
   language: 'de' | 'en';
   regionBias: RegionBias;
+  email?: string; // optional — used for web email reminders via EmailJS
+  emailReminders?: boolean; // whether email reminders are enabled (web only)
 };
 
 export type OnboardingStatus = {

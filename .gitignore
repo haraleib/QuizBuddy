@@ -1,2 +1,18 @@
 node_modules
 dist/
+web-build/
+.expo/
+.env
+.env.*
+
+# Native build credentials
+*.jks
+*.keystore
+*.p8
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist
+google-service-account.json
+
+# EAS
+eas.json

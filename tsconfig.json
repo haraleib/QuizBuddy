@@ -11,7 +11,8 @@
     "resolveJsonModule": true,
     "allowSyntheticDefaultImports": true,
     "noEmit": true,
-    "baseUrl": "."
+    "baseUrl": ".",
+    "types": ["jest"]
   },
   "include": [
     "**/*.ts",

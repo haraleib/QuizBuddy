@@ -1,93 +1,70 @@
 # QuizBuddy
 
-A daily general knowledge quiz app for Android & iOS. Answer a few questions each day to improve your Allgemeinwissen. No account needed — everything stays on your device.
+A daily general-knowledge quiz app for Android, iOS, and web. Answer a few questions each day to build your knowledge — no account needed, everything stays on your device.
 
-## What It Does
+## Features
 
-- Shows you quiz questions throughout the day (configurable how many)
-- Sends push notifications to remind you
-- Tracks your correct/wrong answers and shows stats
-- Supports German and English
-- Works offline with 50+ built-in questions; fetches fresh English questions from Open Trivia DB when online
+- Daily quiz questions with push notification reminders
+- Multiple-choice with instant correct/wrong feedback
+- Practice mode for unlimited question sessions
+- Bilingual: German and English
+- 50+ built-in German questions; live English questions from Open Trivia DB
+- Regional question weighting (Austria, Germany, Switzerland)
+- Statistics: accuracy, history, streaks
+- Share stats and invite friends (WhatsApp + native share)
+- Email reminders for the web version (via EmailJS)
+- Configurable daily goal and notification schedule (native time picker)
+- Responsive design: phone, tablet, and desktop
 
 ## Prerequisites
 
-- **Node.js** 18 or newer — [download here](https://nodejs.org/)
+- **Node.js** 18+ — [download here](https://nodejs.org/)
 - **Expo Go** app on your phone — free from App Store / Google Play
-- A Mac, Windows, or Linux computer
 
 ## Quick Start
 
 ```bash
-# 1. Install dependencies
 npm install
-
-# 2. Start the dev server
 npm start
 ```
 
-This opens Expo DevTools in your terminal. From there:
+Then scan the QR code with Expo Go, or press `w` for web, `a` for Android emulator, `i` for iOS simulator.
 
-- **Phone**: Scan the QR code with Expo Go
-- **Android Emulator**: Press `a` in the terminal
-- **iOS Simulator** (Mac only): Press `i` in the terminal
-- **Web browser**: Press `w` in the terminal
+## Scripts
 
-## Other Commands
-
-| Command | What it does |
+| Command | Description |
 |---------|-------------|
 | `npm start` | Start Expo dev server |
 | `npm run android` | Open on Android emulator |
 | `npm run ios` | Open on iOS simulator |
 | `npm run web` | Open in browser |
 | `npm test` | Run unit tests |
-
-## Project Structure
-
-See [ARCHITECTURE.md](ARCHITECTURE.md) for a full overview. The short version:
-
-```
-App.tsx              → App entry point
-src/screens/         → HomeScreen, SummaryScreen, SettingsScreen, OnboardingScreen
-src/services/        → Quiz engine, storage, notifications
-src/data/            → Built-in question dataset (German)
-```
+| `npm run test:watch` | Tests in watch mode |
+| `npm run test:coverage` | Tests with coverage report |
+| `npm run build:web` | Build static site to `dist/` |
+| `npm run deploy:netlify` | Build and deploy to Netlify |
 
 ## Tech Stack
 
-- React Native + Expo (SDK 49)
+- React Native + Expo SDK 53
 - TypeScript
-- react-native-paper (Material Design UI)
-- AsyncStorage (local data — no backend)
+- react-native-paper (Material Design 3)
+- react-native-paper-dates (time picker)
+- AsyncStorage (on-device persistence)
 - expo-notifications (push reminders)
-- Open Trivia DB (free public API for English questions)
+- EmailJS (web email reminders)
+- Open Trivia DB (public API)
 
-## First Launch
+## Documentation
 
-On first open, QuizBuddy asks you to pick your country and language. You can change both later in Settings.
+- [ARCHITECTURE.md](ARCHITECTURE.md) — project structure and data flow
+- [FEATURES.md](FEATURES.md) — feature list and roadmap
+- [DEPLOYMENT.md](DEPLOYMENT.md) — testing and Netlify deployment
+- [RELEASE.md](RELEASE.md) — app store publishing (Android, iOS, web)
 
 ## Notes
 
-- Notifications may not work in the web browser — mobile is the main target
-- Ads are prepared but **disabled by default** (see `src/config/ads.ts`)
-- All data stays on your device. Nothing is sent to any server except the trivia API request
-
-## Hinweise für Browser
-
-- Expo Web funktioniert, aber `expo-notifications` unterstützt möglicherweise nicht alle Browser-Notification-APIs.
-- Benachrichtigungen in Web: aktuell keine Scheduling-Unterstützung (möglich als Erweiterungsaufgabe)
-
-## Weiterentwicklungen
-
-- Verschiedene Kategorien/Schwierigkeit auswählbar
-- Sprach-Switch / i18next (Deutsch/Englisch)
-- Modell mit 'Fragen pro Tag' Limit und eines per datum zurücksetzen
-- Visualisierung (Chart, Verlauf)
-
-## Know-how
-
-- Datenpersistenz: `src/services/storage.ts` (AsyncStorage)
-- API: `src/services/quiz.ts` (Open Trivia + Offline fallback)
-- Benachrichtigung: `src/services/notifications.ts` (repeating triggers)
+- Push notifications are mobile-only; the web version uses email reminders instead
+- Ads are prepared but disabled by default (`src/config/ads.ts`)
+- All data stays on-device — nothing is sent to any server except trivia API requests and optional EmailJS calls
 

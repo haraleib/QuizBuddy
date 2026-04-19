@@ -10,9 +10,13 @@
     "web": "expo start --web",
     "test": "jest",
     "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage"
+    "test:coverage": "jest --coverage",
+    "build:web": "npx expo export --platform web",
+    "predeploy:netlify": "npm run build:web",
+    "deploy:netlify": "npx netlify-cli deploy --prod --dir=dist"
   },
   "dependencies": {
+    "@emailjs/browser": "^4.4.1",
     "@expo-google-fonts/roboto": "^0.2.3",
     "@expo/metro-runtime": "~5.0.5",
     "@expo/vector-icons": "^14.0.0",
@@ -30,6 +34,7 @@
     "react-dom": "^18.3.1",
     "react-native": "^0.76.0",
     "react-native-paper": "^5.12.0",
+    "react-native-paper-dates": "^0.23.6",
     "react-native-safe-area-context": "^4.12.0",
     "react-native-screens": "~4.4.0",
     "react-native-vector-icons": "^10.3.0",
@@ -50,5 +55,8 @@
     "jest-environment-node": "^29.7.0",
     "react-test-renderer": "^18.3.1",
     "typescript": "^5.6.0"
+  },
+  "overrides": {
+    "@xmldom/xmldom": ">=0.8.12"
   }
 }

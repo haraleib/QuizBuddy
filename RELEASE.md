@@ -174,10 +174,22 @@ vercel --prod
 
 ### Deploy to Netlify
 
-1. Go to [Netlify](https://app.netlify.com)
-2. Drag and drop the `dist/` folder, or connect your Git repository
-3. Set build command: `npx expo export --platform web`
-4. Set publish directory: `dist`
+The project includes a `netlify.toml` with preconfigured build settings, SPA routing, and security headers.
+
+**Git-connected (recommended):**
+1. Push repo to GitHub
+2. Go to [app.netlify.com](https://app.netlify.com) → Add new site → Import existing project
+3. Connect your repository — Netlify auto-detects `netlify.toml`
+4. Click Deploy
+
+**CLI deploy:**
+```bash
+npm run deploy:netlify
+```
+
+This runs `build:web` automatically, then deploys `dist/` to Netlify. Requires `netlify-cli` installed globally (`npm install -g netlify-cli`).
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the full web deployment guide.
 
 ### Deploy to GitHub Pages
 
@@ -220,6 +232,7 @@ Review `src/config/features.ts` before production builds:
 
 ```ts
 export const RESET_STATS_ENABLED = false; // disable for production if desired
+export const EMAIL_NOTIFICATIONS_ENABLED = true; // requires EmailJS account
 ```
 
 Review `src/config/ads.ts`:
@@ -239,6 +252,8 @@ export const ADS_ENABLED = true; // enable for production
 | Run on iOS | `npm run ios` |
 | Run on web | `npm run web` |
 | Run tests | `npm test` |
+| Build web static site | `npm run build:web` |
+| Deploy to Netlify | `npm run deploy:netlify` |
 | Build Android (prod) | `eas build --platform android --profile production` |
 | Build iOS (prod) | `eas build --platform ios --profile production` |
 | Export web | `npx expo export --platform web` |

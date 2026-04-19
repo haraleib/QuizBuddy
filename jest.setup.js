@@ -35,3 +35,14 @@ jest.mock('react-native-paper', () => ({
   ...jest.requireActual('react-native-paper'),
   useTheme: () => ({}),
 }));
+
+// Mock react-native-paper-dates
+jest.mock('react-native-paper-dates', () => ({
+  TimePickerModal: () => null,
+}));
+
+// Mock @emailjs/browser
+jest.mock('@emailjs/browser', () => ({
+  init: jest.fn(),
+  send: jest.fn(() => Promise.resolve({ status: 200, text: 'OK' })),
+}));
